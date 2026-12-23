@@ -13,7 +13,32 @@ class UserRepository(ABC):
     @abstractmethod
     def get_current_user(self) -> User:
         """Get current user"""
-        pass
+
+    @abstractmethod
+    def get_all_users(self) -> List[User]:
+        """Get all users"""
+
+    @abstractmethod
+    def get_user_by_id(self, user_id: int) -> Optional[User]:
+        """Get user by ID"""
+
+    @abstractmethod
+    def create_user(self, name: str, email: str) -> User:
+        """Create a new user"""
+
+    @abstractmethod
+    def update_user(
+        self,
+        user_id: int,
+        name: Optional[str] = None,
+        email: Optional[str] = None,
+        is_admin: Optional[bool] = None,
+    ) -> Optional[User]:
+        """Update an existing user"""
+
+    @abstractmethod
+    def delete_user(self, user_id: int) -> bool:
+        """Delete a user by ID"""
 
 
 class ProductRepository(ABC):
@@ -22,17 +47,32 @@ class ProductRepository(ABC):
     @abstractmethod
     def get_all_products(self) -> List[Product]:
         """Get all products"""
-        pass
 
     @abstractmethod
     def get_products_by_category(self, category: str) -> List[Product]:
         """Get products by category"""
-        pass
 
     @abstractmethod
     def get_product_by_id(self, product_id: int) -> Optional[Product]:
         """Get product by ID"""
-        pass
+
+    @abstractmethod
+    def create_product(self, name: str, category: str, price: float) -> Product:
+        """Create a new product"""
+
+    @abstractmethod
+    def update_product(
+        self,
+        product_id: int,
+        name: Optional[str] = None,
+        category: Optional[str] = None,
+        price: Optional[float] = None,
+    ) -> Optional[Product]:
+        """Update an existing product"""
+
+    @abstractmethod
+    def delete_product(self, product_id: int) -> bool:
+        """Delete a product by ID"""
 
 
 class TeamRepository(ABC):
@@ -41,12 +81,10 @@ class TeamRepository(ABC):
     @abstractmethod
     def get_team_members(self) -> List[TeamMember]:
         """Get all team members"""
-        pass
 
     @abstractmethod
     def get_project_stats(self) -> ProjectStats:
         """Get project statistics"""
-        pass
 
 
 class CategoryRepository(ABC):
@@ -55,17 +93,14 @@ class CategoryRepository(ABC):
     @abstractmethod
     def get_all_categories(self) -> List[Category]:
         """Get all categories"""
-        pass
 
     @abstractmethod
     def get_category_by_id(self, category_id: int) -> Optional[Category]:
         """Get category by ID"""
-        pass
 
     @abstractmethod
     def create_category(self, name: str, description: Optional[str] = None) -> Category:
         """Create a new category"""
-        pass
 
     @abstractmethod
     def update_category(
@@ -75,12 +110,10 @@ class CategoryRepository(ABC):
         description: Optional[str] = None,
     ) -> Optional[Category]:
         """Update an existing category"""
-        pass
 
     @abstractmethod
     def delete_category(self, category_id: int) -> bool:
         """Delete a category by ID"""
-        pass
 
     @abstractmethod
     def get_categories_paginated(
@@ -96,4 +129,3 @@ class CategoryRepository(ABC):
         Returns:
             Tuple[list_of_categories, total_count, current_page, total_pages]
         """
-        pass

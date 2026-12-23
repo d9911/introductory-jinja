@@ -562,3 +562,23 @@ body {
     font-size: 1.5rem;
   }
 }
+
+/* Messages after an action: "Category created!" and others */
+.flash {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  color: #14532d;
+  background: #dcfce7;
+}
+.flash-danger {
+  color: #7f1d1d;
+  background: #fee2e2;
+}
+
+/* The menu button is only for screens where mobile-header.css is loaded */
+@media (min-width: 1440px) {
+  .burger {
+    display: none;
+  }
+}

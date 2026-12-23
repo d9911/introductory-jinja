@@ -20,8 +20,8 @@ class HomeService:
         user = self.user_repository.get_current_user()
         products = self.product_repository.get_all_products()
 
-        # Business logic: get unique categories from products
-        categories = list(set(product.category for product in products))
+        # Business logic: unique categories in the order of the products
+        categories = list(dict.fromkeys(product.category for product in products))
 
         # Business logic: create sample items list
         items = ["Apple", "Banana", "Cherry", "Orange", "Mango"]

@@ -41,7 +41,3 @@ except Exception as e:
 # Start the application
 echo "Starting Flask application..."
 exec python run.py
-
-# Теперь давайте также убедимся, что файл docker-entrypoint.sh имеет правильные права на выполнение локально:
-# Теперь давайте проверим права на файл:
-# ls -la docker-entrypoint.sh

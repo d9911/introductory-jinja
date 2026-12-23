@@ -1,39 +1,28 @@
-import pytest
-from app.core import create_app
-from app.core.extensions import db
-from app.core.config import TestingConfig
-from app.infra.db.models import Product, User, Category
+def test_categories_are_split_into_pages(client):
+    first = client.get("/categories/?per_page=6")
+    second = client.get("/categories/?per_page=6&page=2")
+    assert first.status_code == second.status_code == 200
+    assert "Books and literature" in first.text
+    assert "Books and literature" not in second.text
 
-@pytest.fixture(scope='session')
-def app():
-    app = create_app(config_class=TestingConfig)
-    with app.app_context():
-        db.create_all()
-        # Добавьте тестовые данные
-        db.session.add(Product(name="Laptop", price=1000, description="Test laptop", category_id=1))
-        db.session.add(User(name="Alice", email="alice@example.com", password="testpass"))
-        db.session.commit()
-        yield app
-        db.session.remove()
-        db.drop_all()
 
-@pytest.fixture
-def client(app):
-    return app.test_client()
+def test_category_lives_from_creation_to_deletion(client):
+    created = client.post("/categories/new", data={"name": "Maps"})
+    assert created.status_code == 302
+    category = next(
+        c for c in client.get("/categories/api/").json if c["name"] == "Maps"
+    )
+    url = f"/categories/{category['id']}"
 
-def test_get_categories(client):
-    # Предварительно добавить категорию в БД, если нужно
-    from app.infra.db.models import Category
-    from app import db
+    client.post(f"{url}/edit", data={"name": "Old maps", "description": "Paper"})
+    assert "Old maps" in client.get(url).text
 
-    with client.application.app_context():
-        db.session.add(Category(name="Books"))
-        db.session.commit()
+    client.post(f"{url}/delete")
+    assert client.get(url).status_code == 404
 
-    response = client.get("/categories")
-    assert response.status_code == 200
-    assert b"Books" in response.data
 
-def test_create_category(client):
-    response = client.post("/categories", data={"name": "NewCategory"})
-    assert response.status_code in (200, 302)  # redirect or success
+def test_category_needs_a_name(client):
+    before = client.get("/categories/api/").json
+    response = client.post("/categories/new", data={"name": ""})
+    assert "Name is required!" in response.text
+    assert client.get("/categories/api/").json == before

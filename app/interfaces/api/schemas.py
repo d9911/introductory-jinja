@@ -3,8 +3,7 @@ Swagger/OpenAPI документация для Flask приложения
 Настройка Flask-RESTX для автоматической генерации API документации
 """
 
-from flask import current_app
-from flask_restx import Api, Namespace, Resource, fields
+from flask_restx import Api, Namespace, fields
 
 # Создаем основной API объект
 api = Api(
@@ -25,15 +24,14 @@ api = Api(
 - **Детальная информация** о конкретной категории
 
 ### 📦 Управление товарами
-- **Создание** новых товаров с привязкой к категориям
+- **Создание** новых товаров
 - **Редактирование** существующих товаров
 - **Удаление** товаров
-- **Просмотр** списка всех товаров с фильтрацией
+- **Просмотр** списка всех товаров
 - **Детальная информация** о конкретном товаре
 
 ### 👥 Управление пользователями
 - **Регистрация** новых пользователей
-- **Авторизация** существующих пользователей
 - **Просмотр** профиля пользователя
 - **Управление** пользователями (для администраторов)
 
@@ -41,13 +39,13 @@ api = Api(
 
 ### 1. Получение списка категорий
 ```bash
-curl -X GET "http://localhost:5006/api/categories" \\
+curl -X GET "http://localhost:5006/api/categories/" \\
   -H "Content-Type: application/json"
 ```
 
 ### 2. Создание новой категории
 ```bash
-curl -X POST "http://localhost:5006/api/categories" \\
+curl -X POST "http://localhost:5006/api/categories/" \\
   -H "Content-Type: application/json" \\
   -d '{
     "name": "Новая категория",
@@ -57,13 +55,13 @@ curl -X POST "http://localhost:5006/api/categories" \\
 
 ### 3. Получение списка товаров
 ```bash
-curl -X GET "http://localhost:5006/api/products" \\
+curl -X GET "http://localhost:5006/api/products/" \\
   -H "Content-Type: application/json"
 ```
 
 ### 4. Создание нового товара
 ```bash
-curl -X POST "http://localhost:5006/api/products" \\
+curl -X POST "http://localhost:5006/api/products/" \\
   -H "Content-Type: application/json" \\
   -d '{
     "name": "Новый товар",
@@ -90,7 +88,6 @@ curl -X POST "http://localhost:5006/api/products" \\
 - **Максимальная длина описания**: 500 символов
 - **Минимальная цена товара**: 0.01
 - **Максимальная цена товара**: 999999.99
-- **Пагинация**: 20 элементов по умолчанию
 
 ## 💡 Примеры использования
 
@@ -140,22 +137,14 @@ curl -X DELETE "http://localhost:5006/api/products/1" \\
   -H "Content-Type: application/json"
 ```
 
----
-Очищены шаблоны templates/docs/index.html
-Очищены шаблоны templates/docs/help.html
-❓[**справочник по API**](http://localhost:5006/docs/help)
-**📝 Последнее обновление**: $(date)
-**🌐 Веб-интерфейс**: [Главная страница](http://localhost:5006/)
-**📚 Дополнительная документация**: [GitHub](https://github.com/denis991/introductory-jinja)
+[Справочник по API](/docs/help) · [Главная страница](/) · [Код на GitHub](https://github.com/d9911/introductory-jinja)
     """,
     doc="/swagger/",
     prefix="/api",
-    contact={
-        "name": "Introductory Jinja Support",
-        "email": "support@example.com",
-        "url": "https://example.com/support",
-    },
-    license={"name": "MIT License", "url": "https://opensource.org/licenses/MIT"},
+    contact="Denis Gutsuliak",
+    contact_url="https://d9911.org/",
+    license="GPL-3.0 with additional terms",
+    license_url="https://github.com/d9911/introductory-jinja/blob/main/LICENSE",
     default="default",
     default_label="Основные операции",
     validate=True,
@@ -288,16 +277,6 @@ user_model = api.model(
     },
 )
 
-# Модели для ответов с ошибками
-error_model = api.model(
-    "Error",
-    {
-        "message": fields.String(required=True, description="Сообщение об ошибке"),
-        "code": fields.String(description="Код ошибки"),
-        "details": fields.Raw(description="Дополнительные детали ошибки"),
-    },
-)
-
 # Модели для успешных ответов
 success_model = api.model(
     "Success",
@@ -306,32 +285,3 @@ success_model = api.model(
         "data": fields.Raw(description="Данные ответа"),
     },
 )
-
-# Модели для пагинации
-pagination_model = api.model(
-    "Pagination",
-    {
-        "page": fields.Integer(description="Текущая страница"),
-        "per_page": fields.Integer(description="Количество элементов на странице"),
-        "total": fields.Integer(description="Общее количество элементов"),
-        "pages": fields.Integer(description="Общее количество страниц"),
-        "has_next": fields.Boolean(description="Есть ли следующая страница"),
-        "has_prev": fields.Boolean(description="Есть ли предыдущая страница"),
-    },
-)
-
-
-# Функция для инициализации API
-def init_swagger(app):
-    """Инициализация Swagger документации"""
-    api.init_app(app)
-
-    # Добавляем пространства имен
-    api.add_namespace(categories_ns)
-    api.add_namespace(products_ns)
-    api.add_namespace(users_ns)
-
-    # Импортируем API ресурсы для регистрации маршрутов
-    import app.shared.api_resources
-
-    return api

@@ -1,8 +1,12 @@
 
 
+name: introductory-jinja
+
 services:
   web:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: jinja-web
     ports:
       - '5006:5006'
@@ -15,7 +19,7 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - .:/app
+      - ..:/app
     restart: unless-stopped
     healthcheck:
       test: ['CMD', 'curl', '-f', 'http://localhost:5006/']

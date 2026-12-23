@@ -20,10 +20,14 @@
   <!-- Переключатель стилей -->
   <script src="{{ url_for('static', filename='styles/style-switcher.js') }}" defer></script>
 </head>
-<body> {% include "partials/header.html" %} <main class="container"> {% block content %}{% endblock %} </main>
+<body> {% include "partials/header.html" %} <main class="container">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %} </main>
   <footer class="footer">
     <div class="container">
-      <p>&copy; 2024 Jinja Learning Project. Built with Flask and Jinja2.</p>
+      <p>&copy; 2025–{{ current_year }} <a href="https://d9911.org/" rel="author">Denis Gutsuliak</a>. Built with Flask and Jinja2.</p>
     </div>
   </footer>
 </body>

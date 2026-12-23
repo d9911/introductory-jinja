@@ -1,45 +1,33 @@
-import os
+from datetime import datetime
+from pathlib import Path
 
-from dotenv import load_dotenv
-from flask import Flask, redirect, url_for
+from flask import Flask
 
 from app.blueprints import register_blueprints
-from app.interfaces.controllers.cli import register_commands
-# Импортируем функцию для регистрации CLI-команд
-from app.shared.swagger import init_swagger
+from app.interfaces.api import init_api
+from app.interfaces.cli import register_commands
 
-from .config import Config  # Импортируем класс конфигурации
+from .config import Config
 from .extensions import db, migrate
 
-load_dotenv()  # Загружаем переменные окружения из .env файла
+APP_DIR = Path(__file__).resolve().parent.parent
 
 
 def create_app(config_class=Config):
-    """Фабрика приложения Flask (Application factory pattern)"""
-    # Получаем абсолютный путь к папке с шаблонами (templates)
-    template_dir = os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "..", "..", "templates")
+    """Фабрика приложения Flask: здесь все части соединяются в одно приложение"""
+    app = Flask(
+        __name__,
+        template_folder=APP_DIR / "templates",
+        static_folder=APP_DIR / "static",
     )
-    # Получаем абсолютный путь к папке со статикой (static)
-    static_dir = os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "..", "..", "static")
-    )
+    app.config.from_object(config_class)
 
-    # Создаём экземпляр Flask-приложения, указывая папки для шаблонов и статики
-    app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
-    app.config.from_object(config_class)  # Загружаем конфигурацию из класса Config
+    db.init_app(app)
+    migrate.init_app(app, db)
 
-    # Инициализируем расширения (подключаем базу данных и миграции)
-    db.init_app(app)  # Подключаем SQLAlchemy к приложению
-    migrate.init_app(app, db)  # Подключаем Alembic (Flask-Migrate) к приложению и БД
-
-    # Инициализируем Swagger документацию
-    init_swagger(app)
-
-    # Регистрируем blueprints (модули с роутами)
+    init_api(app)
     register_blueprints(app)
-
-    # Регистрируем кастомные CLI-команды
     register_commands(app)
+    app.context_processor(lambda: {"current_year": datetime.now().year})
 
-    return app  # Возвращаем готовое Flask-приложение
+    return app

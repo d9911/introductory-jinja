@@ -150,35 +150,4 @@ document.addEventListener('DOMContentLoaded', function() {
         document.head.appendChild(style);
     }
 
-    // 10. Оптимизация загрузки CSS
-    function preloadCriticalCSS() {
-        const criticalStyles = [
-            'static/style.css',
-            'static/categories.css',
-            'static/pagination.css'
-        ];
-
-        criticalStyles.forEach(href => {
-            const link = document.createElement('link');
-            link.rel = 'preload';
-            link.as = 'style';
-            link.href = href;
-            document.head.appendChild(link);
-        });
-    }
-
-    preloadCriticalCSS();
 });
-
-// 11. Оптимизация для Service Worker (если используется)
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-        navigator.serviceWorker.register('/sw.js')
-            .then(function(registration) {
-                console.log('SW registered: ', registration);
-            })
-            .catch(function(registrationError) {
-                console.log('SW registration failed: ', registrationError);
-            });
-    });
-}

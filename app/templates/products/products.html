@@ -28,7 +28,7 @@
           <h3>Average Price</h3>
           <p class="stat-number">
             {% set total_price = products | sum(attribute='price') %}
-            {% set avg_price = total_price / (products | length) %}
+            {% set avg_price = total_price / (products | length) if products else 0 %}
             ${{ "%.2f" | format(avg_price) }}
           </p>
         </div>

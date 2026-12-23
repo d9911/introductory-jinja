@@ -9,6 +9,8 @@ ENV PYTHONUNBUFFERED=1
 ENV FLASK_APP=run.py
 ENV FLASK_ENV=development
 ENV FLASK_DEBUG=1
+# Inside the container the app must listen on every interface
+ENV HOST=0.0.0.0
 
 # Install system dependencies
 RUN apt-get update \
@@ -29,8 +31,8 @@ COPY . .
 # Create non-root user
 RUN adduser --disabled-password --gecos '' appuser
 
-# Make entrypoint script executable and set ownership
-RUN chmod +x docker-entrypoint.sh && chown -R appuser:appuser /app
+# Set ownership
+RUN chown -R appuser:appuser /app
 
 USER appuser
 
@@ -42,4 +44,4 @@ HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:5006/ || exit 1
 
 # Use entrypoint script
-ENTRYPOINT ["./docker-entrypoint.sh"]
+ENTRYPOINT ["bash", "docker/docker-entrypoint.sh"]

@@ -1,9 +1,22 @@
-from flask import (Blueprint, abort, flash, jsonify, redirect, render_template,
-                  request, url_for)
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
-from .services import (create_category, delete_category, get_all_categories,
-                      get_categories_paginated, get_category_by_id,
-                      update_category)
+from .services import (
+    create_category,
+    delete_category,
+    get_all_categories,
+    get_categories_paginated,
+    get_category_by_id,
+    update_category,
+)
 
 bp = Blueprint("categories", __name__, url_prefix="/categories")
 

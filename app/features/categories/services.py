@@ -2,6 +2,7 @@ from typing import List, Optional, Tuple
 
 from app.domain.entities import Category
 from app.domain.interfaces import CategoryRepository
+
 # Можно внедрять репозиторий через DI, но для простоты создаём экземпляр здесь
 from app.infra.db.repositories import SQLAlchemyCategoryRepository
 

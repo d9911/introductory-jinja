@@ -3,7 +3,11 @@
 # другие настройки.
 import os
 from datetime import timedelta
-from app.infra.db.models import Product, User, Category
+
+from dotenv import load_dotenv
+
+# До класса Config: он читает переменные окружения в момент загрузки файла
+load_dotenv()
 
 
 class Config:
@@ -15,6 +19,9 @@ class Config:
 
     # Flask settings
     DEBUG = os.environ.get("FLASK_DEBUG", "True").lower() == "true"
+
+    # Без подсказок «возможно, вы имели в виду» в ответах 404
+    RESTX_ERROR_404_HELP = False
 
     # Session settings
     PERMANENT_SESSION_LIFETIME = timedelta(hours=24)
